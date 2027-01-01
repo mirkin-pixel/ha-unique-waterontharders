@@ -1,0 +1,48 @@
+# Keeps a draft of the next release up to date after every merge. The story
+# at the top is written by hand when publishing; the list below it is filled
+# in from the merged pull requests, by their labels.
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+pr-template: "- $PR_TITLE @$PR_AUTHOR (#$PR_NUMBER)"
+category-template: "### $TITLE"
+sort-direction: ascending
+
+# One label per category, set by type rather than by the files a pull request
+# touches: a pull request lands in every category it has a label for, and the
+# labeler gives most of them several.
+categories:
+  - title: "✨ New features"
+    semver-increment: minor
+    when:
+      label: "enhancement"
+  - title: "🐛 Bug fixes"
+    when:
+      label: "bug"
+  # Folded away: rarely what a reader of the release notes is after.
+  - title: "⬆️ Dependency updates"
+    collapse-after: 0
+    when:
+      label: "dependencies"
+  - title: "🧰 Other changes"
+    collapse-after: 0
+  - type: pre-exclude
+    when:
+      label: "release"
+
+# Puts the heading of a folded category on the line that opens it.
+replacers:
+  - search: '/### (.+)\n\n<details>\n<summary>(.+)<\/summary>/g'
+    replace: "<details>\n<summary><b>$1</b> ($2)</summary>"
+
+template: |
+  The story of this release goes here.
+
+  ## Upgrading
+
+  - Nothing you built on the previous version needs changing.
+
+  ## What changed
+
+  $CHANGES
+
+  **Full changelog**: https://github.com/mirkin-pixel/ha-unique-waterontharders/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION

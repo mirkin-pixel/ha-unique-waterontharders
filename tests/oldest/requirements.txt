@@ -1,5 +1,6 @@
-# The oldest Home Assistant hacs.json promises, 2026.3. There is no harness
-# release for 2026.3.0 itself; this one pins 2026.3.1, the first after it.
+# The oldest Home Assistant hacs.json promises, 2026.3. pytest-homeassistant
+# has no release for it, so its predecessor is used. That has none for 2026.3.0
+# itself either; this one pins 2026.3.1, the first after it.
 # Kept outside the root on purpose: Dependabot updates every requirements file
 # there, and a pin it raised would quietly stop testing the oldest release.
 # Raise it together with hacs.json and the README.
