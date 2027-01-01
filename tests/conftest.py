@@ -2,14 +2,26 @@
 
 from __future__ import annotations
 
+import importlib
+import sys
 from typing import Any
+
+try:
+    import pytest_homeassistant  # noqa: F401
+except ImportError:
+    # The oldest supported Home Assistant predates pytest-homeassistant, so
+    # there the package it replaced is offered under the new name.
+    for _module in ("", ".common", ".test_util", ".test_util.aiohttp"):
+        sys.modules[f"pytest_homeassistant{_module}"] = importlib.import_module(
+            f"pytest_homeassistant_custom_component{_module}"
+        )
 
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.unique_waterontharder.const import API_URL, DOMAIN
 

@@ -6,15 +6,15 @@ Contributions are welcome. For anything larger than a fix, an [idea in Discussio
 
 ## Getting set up
 
-Python 3.14 or newer, and nothing else:
+Python 3.14.2 or newer, and nothing else:
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate          # .venv\Scripts\Activate.ps1 on Windows
-pip install -r requirements_test.txt
+python scripts/install_test_deps.py
 ```
 
-There is no Home Assistant installation to keep alongside this. The tests bring their own through [pytest-homeassistant-custom-component](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component), which pins the Home Assistant version they run against.
+There is no Home Assistant installation to keep alongside this. The tests bring their own through [pytest-homeassistant](https://pypi.org/project/pytest-homeassistant/), Home Assistant's own test package, which pins the Home Assistant version they run against. The script installs everything else at the versions that Home Assistant release ships, as a real installation would.
 
 ## Checks
 
@@ -24,6 +24,8 @@ ruff format .       # layout; CI runs it with --check
 mypy                # types, over custom_components/unique_waterontharder
 pytest --cov        # tests, and the coverage floor
 ```
+
+`scripts/check.sh` and `scripts/check.ps1` run all of them in that order, with the format check instead of formatting.
 
 The tests run on Windows too, even though Home Assistant itself only ever runs on Linux and imports two modules CPython ships on POSIX alone. `pytest_windows.py` stands in for `fcntl` and `resource`, and lets the event loop have the loopback socket pair it wakes itself over, which `pytest-socket` would otherwise refuse. It is loaded through `addopts` in `pyproject.toml` and does nothing at all on Linux, so the same `pytest` runs in both places.
 
@@ -41,7 +43,9 @@ Every Thursday, the day after a beta comes out, the **Upcoming Home Assistant** 
 
 ### In CI only
 
-Two more workflow jobs run in CI only, hassfest and HACS validation. They check the manifest and the repository layout rather than the code, so nothing they check changes on a normal code change.
+Two more jobs run in CI only, hassfest and Marketplace validation, in the **Marketplace** workflow. They check the manifest and the repository layout rather than the code, so nothing they check changes on a normal code change. Both run at their newest version, every night as well, so a new rule shows up the next morning.
+
+The **Zizmor** workflow audits the workflows themselves when one changes. Every action is pinned to a commit, except those two validators.
 
 ## Translations
 
@@ -54,12 +58,14 @@ From 1.0 on, the version says whether an upgrade can break something you built. 
 - **Entities keep their identity.** A unique ID is never changed, so the entity ID, its history and anything that refers to it survive every upgrade. An entity is not removed and does not change what it measures or its unit.
 - **A configured entry keeps working.** An older entry is migrated in place and never has to be removed and set up again.
 
-What a minor version may do, because none of it breaks what is already there: add entities and options; change a display name or a translation, since the entity ID is not taken from it after setup; and ask for a newer Home Assistant, which HACS checks before it offers the update.
+What a minor version may do, because none of it breaks what is already there: add entities and options; change a display name or a translation, since the entity ID is not taken from it after setup; and ask for a newer Home Assistant, which the Marketplace checks before it offers the update.
 
 Anything else is a major version, with the change and what to do about it at the top of the release notes. A patch version only fixes what did not work as documented.
 
 ## Releases
 
-The standard HACS flow: bump `version` in `manifest.json`, merge to the default branch, then publish a GitHub release with a matching tag, `v1.0.0` for version `1.0.0`. The release workflow checks that the tag matches the manifest version, runs every check a pull request runs on the tagged code, and only then attaches a zip of the integration to the release, with its SHA-256 beside it. HACS installs that zip, so a release whose checks fail gets no zip and cannot be installed: fix the cause, then publish a new release.
+A release is published from GitHub, with a tag such as `v1.2.0`, or `v1.2.0b1` for a beta. `manifest.json` says `0.0.0` in the repository: the release workflow runs the linters, type check and tests on the tagged code, and only then writes the version of the tag into the manifest and attaches a zip of the integration to the release, with its SHA-256 beside it. The Marketplace installs that zip, so its version is the one users see. A release whose checks fail gets no zip and cannot be installed: fix the cause, then publish a new release.
+
+The release notes start from the draft that Release Drafter keeps up to date after every merge. Its list of changes is sorted by label: give a pull request `enhancement` for something new and `bug` for a fix, or `release` to leave it out. Pull requests from Dependabot are labelled by themselves; anything else is listed under Other changes. Before publishing, write the story of the release at the top of the draft and check the tag it suggests.
 
 Before each release, read what the next Home Assistant changes for custom integrations: the developer blog at developers.home-assistant.io lists it a week ahead, with the beta. Anything that applies is fixed in the release, or noted in its release notes.
